@@ -126,6 +126,8 @@ Since Sobel is already computed during the HOG features
 ** HOG features + 1st, 2nd, 3rd color moments applied to patches
 | Classifier    | Classifier Specifications              | PCA Dimensions | Test Accuracy | Train Accuracy | |---------------+----------------------------------------+----------------+---------------+----------------|
 | Random Forest | Depth = 12, 100 Trees, sample_size = 1 |            100 |         0.487 |          0.852 |
+| Random Forest | Depth = 12, 100 Trees, sample_size = 1 |            100 |         0.496 |          0.859 |
+| Random Forest | Depth = 12, 500 Trees, sample_size = 1 |            100 |         0.502 |          0.867 |
 
 * Exploratory Data Analysis
 TODO: link absolutely every file after running data_analysis.py

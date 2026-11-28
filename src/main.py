@@ -49,7 +49,7 @@ rf_stoppage: dict[StoppageHeuristic, Any] = {
     StoppageHeuristic.DEPTH: 12
 }
 
-NO_OF_FOREST_TREES = 200
+NO_OF_FOREST_TREES = 500
 
 
 def main():
