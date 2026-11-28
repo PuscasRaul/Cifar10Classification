@@ -46,10 +46,10 @@ dt_stoppage: dict[StoppageHeuristic, Any] = {
 }
 
 rf_stoppage: dict[StoppageHeuristic, Any] = {
-    StoppageHeuristic.DEPTH: 10
+    StoppageHeuristic.DEPTH: 12
 }
 
-NO_OF_FOREST_TREES = 100
+NO_OF_FOREST_TREES = 200
 
 
 def main():
@@ -70,7 +70,7 @@ def main():
             DecisionTree(rf_stoppage,  k_subsamples)
         )
 
-    rf = RandomForest(forest_trees, sample_ratio=0.75)
+    rf = RandomForest(forest_trees, sample_ratio=1)
     rf.fit(features, train_y)
     evaluate(rf, features, train_y, "train")
     evaluate(rf, test_features, test_y, "test")

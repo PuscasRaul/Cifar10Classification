@@ -5,6 +5,10 @@
 - [[#handcrafted-features][Handcrafted features]]
   - [[#hog-features][HOG Features]]
   - [[#hog-features--image-pixels][HOG Features + Image pixels]]
+  - [[#hog-features--1st-2nd-3rd-color-moments--majority-vote][HOG Features + 1st, 2nd, 3rd color moments + Majority Vote]]
+  - [[#hog-features--1st-2nd-3rd-color-moments--pca-gabor-features][HOG Features + 1st, 2nd, 3rd color moments + PCA Gabor features]]
+  - [[#hog-features--1st-2nd-3rd-color-moments--pca-sobel-features][HOG features + 1st, 2nd, 3rd color moments + PCA sobel features]]
+  - [[#hog-features--1st-2nd-3rd-color-moments-applied-to-patches][HOG features + 1st, 2nd, 3rd color moments applied to patches]]
 - [[#exploratory-data-analysis][Exploratory Data Analysis]]
 
 * Dataset
@@ -84,6 +88,44 @@ This is a clear improvement on the test set compared to the baseline of just usi
 |---------------+----------------------------+----------------+---------------+----------------|
 | Decision Tree | Max-Tree Depth =  15       |            100 |         0.206 |          0.733 |
 | Random Forest | Leaf-size >= 30, 100 Trees |            100 |         0.300 |          0.876 |
+
+** HOG Features + 1st, 2nd, 3rd color moments + Majority Vote
+
+For this, I chose to do a majority vote when deciding the output label
+
+| Classifier    | Classifier Specifications                 | PCA Dimensions | Test Accuracy | Train Accuracy |
+|---------------+-------------------------------------------+----------------+---------------+----------------|
+| Random Forest | Depth = 10, 100 Trees, sample_size = 0.75 |            100 |         0.386 |          0.562 |
+| Random Forest | Depth = 10, 100 Trees, sample_size = 1    |            100 |         0.391 |          0.561 |
+| Random Forest | Depth = 13, 200 Trees, sample_size = 1    |            100 |         0.391 |          0.869 |
+| Random Forest | Depth = 13, 400 Trees, sample_size = 1    |            100 |         0.391 |          0.883 |
+| Random Forest | Depth = 13, 400 Trees, sample_size = 0.5  |            100 |         0.379 |          0.860 |
+| Random Forest | Depth = 10, 100 Trees, sample_size = 1    |         NO_PCA |         0.452 |          0.600 |
+| Random Forest | Depth = 12, 100 Trees, sample_size = 1    |         NO_PCA |         0.473 |          0.822 |
+
+The trees might be heavy correlated?
+Might explain why.
+I heavily dropped the sample_size to get some randomness.
+
+** HOG Features + 1st, 2nd, 3rd color moments + PCA Gabor features
+| Classifier    | Classifier Specifications                | PCA Dimensions | Test Accuracy | Train Accuracy |
+|---------------+------------------------------------------+----------------+---------------+----------------|
+| Random Forest | Depth = 12, 100 Trees, sample_size = 1   |            100 |         0.413 |          0.842 |
+| Random Forest | Depth = 10, 100 Trees, sample_size = 1   |            100 |         0.397 |          0.627 |
+| Random Forest | Depth = 10, 100 Trees, sample_size = 1   |            200 |         0.402 |          0.622 |
+| Random Forest | Depth = 13, 100 Trees, sample_size = 0.5 |            200 |         0.405 |          0.905 |
+
+** HOG features + 1st, 2nd, 3rd color moments + PCA sobel features
+| Classifier    | Classifier Specifications              | PCA Dimensions | Test Accuracy | Train Accuracy | |---------------+----------------------------------------+----------------+---------------+----------------|
+| Random Forest | Depth = 12, 100 Trees, sample_size = 1 |            100 |         0.461 |          0.847 |
+| Random Forest | Depth = 12, 200 Trees, sample_size = 1 |            100 |         0.461 |          0.847 |
+
+I do not see why this would help at all, compared to just HOG + color moments
+Since Sobel is already computed during the HOG features
+
+** HOG features + 1st, 2nd, 3rd color moments applied to patches
+| Classifier    | Classifier Specifications              | PCA Dimensions | Test Accuracy | Train Accuracy | |---------------+----------------------------------------+----------------+---------------+----------------|
+| Random Forest | Depth = 12, 100 Trees, sample_size = 1 |            100 |         0.487 |          0.852 |
 
 * Exploratory Data Analysis
 TODO: link absolutely every file after running data_analysis.py

@@ -10,6 +10,7 @@ from src.core.Classifier.DecisionTree import (
     DecisionTree,
 )
 from src.core.Classifier.IClassifier import IClassifier
+from src.core.models.Settings import settings
 
 logger = logging.getLogger()
 NO_OF_WORKERS = 10
@@ -67,14 +68,12 @@ class RandomForest(IClassifier):
                 frequency[results[i]] = 1
             else:
                 frequency[results[i]] = frequency[results[i]] + 1
-
         max_freq = -1
         output_label = -1
         for k, v in frequency.items():
             if v > max_freq:
                 output_label = k
                 max_freq = v
-
         return output_label
 
     def fit(self, x: NDArray, y: NDArray) -> None:

@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 from numpy.typing import NDArray
+import skimage
 
 from src.core.FeatureExtraction.IFeatureExtractor import IFeatureExtractor
 
@@ -15,35 +16,110 @@ class HandcraftedFeatureExtractor(IFeatureExtractor):
         Computes hog features and extracts the first k
         @input x: vector of elements, where each element is flattened
         """
-        K, w, _, c = np.shape(x)
-        pixel_values = np.reshape(x, (K, w ** 2 * c))
+        K, W, H, _ = np.shape(x)
+        hsv = (lambda x: cv2.cvtColor(x, cv2.COLOR_RGB2HSV))
+        hsv_images = np.stack([hsv(img) for img in x], axis=0)
 
-        features = self._hog_features(x)  # K x no_of_hog_features
+        gray = (lambda x: cv2.cvtColor(x, cv2.COLOR_RGB2GRAY))
+        gray_images = np.stack([gray(img) for img in x], axis=0)
+
+        features = self._hog_features(gray_images)
+        mean, std_dev, skew = self._patch_color_moments(
+            hsv_images,
+        )
+
+        """
         pc_features = self.PCA(features, key="HOG")
-        # color_features = self.PCA(pixel_values, key="COLOR")
-        first_color_moments = self._first_color_moment(x)
+        first_color_moments = self._first_color_moment(hsv_images)
         second_color_moments = self._second_color_moment(
-            x,
+            hsv_images,
             first_color_moments
         )
+        second_color_moments[second_color_moments[:, 0] == 0] = 1
         third_color_moments = self._third_color_moment(
-            x,
+            hsv_images,
             first_color_moments,
             second_color_moments
         )
+        gabor_filters = self._gabor_features(gray_images)
+        gabor_filters = np.reshape(gabor_filters, (K, 2 * W ** 2))
+        sobel_features = self._sobel_features(gray_images)
+        """
 
         return np.concatenate(
             [
-                pc_features,
-                first_color_moments,
-                second_color_moments,
-                third_color_moments
+                features,
+                mean,
+                std_dev,
+                skew,
+                # first_color_moments,
+                # second_color_moments,
+                # third_color_moments,
+                # gabor_filters,
+                # sobel_features
             ],
             axis=1
         )
 
-    # TODO: this does not particularly pair well with HOG, since that
-    #       requires greyscale images
+    def _sobel_features(self, x: NDArray) -> NDArray:
+        sobel_x = np.stack(
+            [cv2.Sobel(img, cv2.CV_64F, 1, 0, ksize=3) for img in x],
+            axis=0
+        )
+        sobel_y = np.stack(
+            [cv2.Sobel(img, cv2.CV_64F, 0, 1, ksize=3) for img in x],
+            axis=0
+        )
+
+        flat_x = sobel_x.reshape(len(x), -1)
+        flat_y = sobel_y.reshape(len(x), -1)
+        return np.concatenate([flat_x, flat_y], axis=1)
+
+    def _gabor_features(self, x: NDArray) -> NDArray:
+        return np.stack(
+            [skimage.filters.gabor(
+                image,
+                0.5,
+                theta=0,
+                bandwidth=1,
+                sigma_x=None,
+                sigma_y=None,
+                n_stds=3,
+                offset=0,
+                mode='reflect',
+                cval=0
+            ) for image in x],
+            axis=0
+        )
+
+    def _patch_color_moments(
+        self,
+        hsv_images: NDArray,
+        grid_y: int = 2,
+        grid_x: int = 2,
+    ) -> tuple[NDArray, NDArray, NDArray]:
+        k, h, w, c = hsv_images.shape
+        ph, pw = h // grid_y, w // grid_x
+        cropped = hsv_images[:, : grid_y * ph, : grid_x * pw, :]
+
+        patches = (
+            cropped.reshape(k, grid_y, ph, grid_x, pw, c)
+            .transpose(0, 1, 3, 2, 4, 5)
+        )
+
+        mean = np.mean(patches, axis=(3, 4))
+        centered = patches - mean[:, :, :, None, None, :]
+        std = np.sqrt(np.mean(centered ** 2, axis=(3, 4)))
+
+        safe_std = np.where(std == 0, 1.0, std)
+        skew = np.cbrt(np.mean(centered ** 3, axis=(3, 4))) / safe_std
+
+        return (
+            mean.reshape(k, -1),
+            std.reshape(k, -1),
+            skew.reshape(k, -1),
+        )
+
     def _first_color_moment(self, x: NDArray) -> NDArray:
         return np.mean(x, axis=(1, 2))
 
@@ -84,15 +160,11 @@ class HandcraftedFeatureExtractor(IFeatureExtractor):
         return np.array(features)
 
     def _hog_descriptor(self, x: NDArray) -> NDArray:
-        if x.ndim == 2:
-            gray = x
-        else:
-            gray = cv2.cvtColor(x, cv2.COLOR_RGB2GRAY)
-        h, w = np.shape(gray)
+        h, w = np.shape(x)
         cell_size = 8
         n_cells_y = h // cell_size
         n_cells_x = w // cell_size
-        gray = gray[:n_cells_y * 8, :n_cells_x * 8].astype(np.float32) / 255.0
+        gray = x[:n_cells_y * 8, :n_cells_x * 8].astype(np.float32) / 255.0
 
         patches = gray.reshape(
             n_cells_y, 8,
