@@ -1,0 +1,28 @@
+\begin{thebibliography}{1}
+
+\bibitem{bagging}
+Leo Breiman.
+\newblock Bagging predictors.
+\newblock {\em Machine Learning}, 24:123--140, 1996.
+\newblock \href{https://doi.org/10.1007/BF00058655}{DOI: 10.1007/BF00058655}.
+
+\bibitem{randomforest}
+Leo Breiman.
+\newblock Random forests.
+\newblock {\em Machine Learning}, 45:5--32, 2001.
+\newblock \href{https://doi.org/10.1023/A:1010933404324}{DOI:
+  10.1023/A:1010933404324}.
+
+\bibitem{cifar}
+Alex Krizhevsky, Vinod Nair, and Geoffrey Hinton.
+\newblock The {CIFAR-10} and {CIFAR-100} datasets.
+\newblock University of Toronto.
+  \url{https://www.cs.toronto.edu/~kriz/cifar.html}.
+
+\bibitem{featureextraction}
+Dong Ping~Tian et~al.
+\newblock A review on image feature extraction and representation techniques.
+\newblock {\em International journal of multimedia and ubiquitous engineering},
+  8(4):385--396, 2013.
+
+\end{thebibliography}

@@ -1,0 +1,69 @@
+\section{Arbori de decizie}
+Crearea unui arbore de decizie presupune impartirea recursiva a datelor din setul
+de intrare in diferite categorii.
+Mai precis, fie \(D\) un set de antrenare cu \(m\) exemple. Fiecare
+exemplu este o pereche \((x,y)\), unde \(x\) este vectorul de atribute,
+iar \(y\) este eticheta clasei:
+\[
+  x = (x_1, x_2, \ldots, x_n), \qquad
+  y \in \{0, 1, \ldots, 9\}.
+\]
+Aici \(n\) este numărul de atribute ale fiecarui exemplu.
+
+Antrenarea unui arbore de decizie presupune selectarea, pentru fiecare nod,
+a unui atribut \((x_i)\) si a unui prag \((v)\) care maximizeaza functia de invatare.
+
+
+Pentru fiecare atribut \((x_i)\), vor fi extrase valorile distincte ale acestui
+atribut din intreg setul de antrenare, rezultand vectorul
+\[
+  v = (v_1, v_2, \ldots, v_m) \qquad
+\]
+\((m)\) - numarul de valori unice ale atributului.
+
+
+Fiecare \((v_i)\) va fi folosit drept prag pentru separarea setului de date in mod binar.
+Dintre toate separarile evaluate, va fi aleasa perechea \(x_i, v_i\) care maximizeaza
+castigul de informatie \((H(j, t))\)
+\[
+  \Delta H(j,t)
+  = H(S)
+    - \frac{|S_L|}{|S|} H(S_L)
+    - \frac{|S_R|}{|S|} H(S_R).
+\]
+Entropia \((H(s))\) unei multimi de exemple \(S\) este
+\[
+  H(S) = -\sum_{c:\,p_c>0} p_c \log_2(p_c),
+\]
+
+unde $p_c$ este proporția clasei $c$ în nod, iar $S_L$ si $S_R$ sunt
+submultimile rezultate. Se alege separarea cu cel mai mare câștig pozitiv.
+
+
+Perechea \(x_i, v_i\) este stocata in nod, iar algoritmul va reincepe pentru fiecare
+dintre cele doua ramuri.
+
+\subsection{Conditii de oprire}
+Cele mai comune euristici de oprire sunt adancimea totala a arborelui, marimea minima a frunzelor, puritatea nodurilor sau diferenta minima dintre doua iteratii a castigului de informatie.
+
+Dintre acestea, primele trei sunt cele mai des folosite, deoarece a treia euristica nu are un comportament ideal raportat la algoritmul arborilor de decizie, deoarece pentru a putea obtine separari importante, care aduc un castig de informatie mare, s-ar putea ca separarile anterioare sa nu aduca un astfel de castig, oprind algoritmul prea repede.
+
+Astfel, un nod devine frunza in momentul in care oricare dintre euristicile alese este indeplinita. Cand este pur, cand are mai mult de k elemente din setul din intrare, sau cand depaseste adancimea maxima.
+
+\clearpage
+\section{Bagging si padure aleatoare}
+Bagging (\textit{bootstrap aggregation}) antreneaza mai multe modele pe
+subseturi extrase cu inlocuire din setul de antrenare \cite{bagging}.
+In proiect, fiecare dintre cei $B$ arbori primește un subset independent
+cu $\operatorname{round}(rN)$ extrageri, unde $N$ este numarul de imagini
+de antrenare si $r$ este parametrul \texttt{sample\_size} din jurnal.
+Pentru $r=1$, subsetul are $N$ extrageri si poate contine exemple repetate.
+
+Padurea aleatoare adauga o a doua sursa de diversitate: la fiecare nod
+sunt evaluate doar $\operatorname{round}(\sqrt{d})$ atribute candidate,
+extrase fara înlocuire dintre cele $d$ atribute disponibile
+\cite{randomforest}. Folosirea unor subseturi de date si de
+atribute diferite duce la reducerea corelatiei dintre arbori si a variantei.
+
+La clasificare, fiecare arbore acorda un vot clasei sale. Padurea intoarce
+clasa cu cele mai multe voturi.

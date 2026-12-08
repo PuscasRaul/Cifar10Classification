@@ -1,0 +1,129 @@
+\section{Rezultate experimentale}
+\begin{otherlanguage}{english}
+\subsection{Handcrafted features}
+
+\subsubsection{HOG Features}
+Pentru prima tura de rulari, am incercat sa antrenez arborele de decizie cat si
+padurea aleatoare doar pe atributele HOG
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+Clasificator & Configuratie & \shortstack[r]{DimPca} & \shortstack[r]{Test\\Accuracy} & \shortstack[r]{Train\\Accuracy} \\
+\midrule
+Decision Tree & Max-Tree Depth = 5 & 50 & 0.233 & 0.281 \\
+Random Forest & Leaf-size \textgreater{}= 15, 100 Trees & 50 & 0.246 & 0.970 \\
+Decision Tree & Max-Tree Depth =  10 & 50 & 0.234 & 0.388 \\
+Random Forest & Leaf-size \textgreater{}= 25, 100 Trees & 50 & 0.241 & 0.869 \\
+Decision Tree & Max-Tree Depth =  15 & 50 & 0.198 & 0.751 \\
+Random Forest & Leaf-size \textgreater{}= 30, 100 Trees & 50 & 0.257 & 0.815 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Chiar si dupa ce am crescut adancimea arborelui, acuratetea pe setul de test a ramas
+aceeasi. Asadar am schimbat vectorul de atribute folosit.
+
+\subsubsection{Atribute HOG + Pixelii imaginii}
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+Clasificator & Configuratie & \shortstack[r]{DimPca} & \shortstack[r]{Test\\Accuracy} & \shortstack[r]{Train\\Accuracy} \\
+\midrule
+Decision Tree & Max-Tree Depth =  15 & 50 & 0.225 & 0.733 \\
+Random Forest & Leaf-size \textgreater{}= 30, 100 Trees & 50 & 0.324 & 0.825 \\
+Decision Tree & Max-Tree Depth =  15 & 100 & 0.206 & 0.733 \\
+Random Forest & Leaf-size \textgreater{}= 30, 100 Trees & 100 & 0.300 & 0.876 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{PCA_50DIMS_HOG_Pixels.png}
+\end{minipage}\hfill
+\begin{minipage}{.49\linewidth}
+\centering
+\includegraphics[width=\linewidth]{PCA_100_DIM_HOG_PIXELS.png}
+\end{minipage}
+\label{fig:pca-hog-rgb}
+\end{figure}
+
+\subsubsection{Atribute HOG + Momentele culorii}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+Clasificator & Configuratie & \shortstack[r]{DimPca} & \shortstack[r]{Test\\Accuracy} & \shortstack[r]{Train\\Accuracy} \\
+\midrule
+Random Forest & Depth = 10, 100 Trees, sample\_size = 0.75 & 100 & 0.386 & 0.562 \\
+Random Forest & Depth = 10, 100 Trees, sample\_size = 1 & 100 & 0.391 & 0.561 \\
+Random Forest & Depth = 13, 200 Trees, sample\_size = 1 & 100 & 0.391 & 0.869 \\
+Random Forest & Depth = 13, 400 Trees, sample\_size = 1 & 100 & 0.391 & 0.883 \\
+Random Forest & Depth = 13, 400 Trees, sample\_size = 0.5 & 100 & 0.379 & 0.860 \\
+Random Forest & Depth = 10, 100 Trees, sample\_size = 1 & NO\_PCA & 0.452 & 0.600 \\
+Random Forest & Depth = 12, 100 Trees, sample\_size = 1 & NO\_PCA & 0.473 & 0.822 \\
+Random Forest & Depth = 12, 100 Trees, sample\_size = 1 & 100 & 0.413 & 0.842 \\
+Random Forest & Depth = 10, 100 Trees, sample\_size = 1 & 100 & 0.397 & 0.627 \\
+Random Forest & Depth = 10, 100 Trees, sample\_size = 1 & 200 & 0.402 & 0.622 \\
+Random Forest & Depth = 13, 100 Trees, sample\_size = 0.5 & 200 & 0.405 & 0.905 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Atribute HOG + Momentele culorii pe regiuni}
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xrrr@{}}
+\toprule
+Clasificator & Configuratie & \shortstack[r]{DimPca} & \shortstack[r]{Test\\Accuracy} & \shortstack[r]{Train\\Accuracy} \\
+\midrule
+Random Forest & Depth = 12, 100 Trees, sample\_size = 1 & Nan & 0.487 & 0.852 \\
+Random Forest & Depth = 12, 100 Trees, sample\_size = 1 & Nan & 0.496 & 0.859 \\
+Random Forest & Depth = 12, 500 Trees, sample\_size = 1 & Nan & 0.502 & 0.867 \\
+Random Forest & Depth = 15, 500 Trees, sample\_size = 1 & Nan & 0.534 & 0.984 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{otherlanguage}
+
+\section{Matricile de confuzie ale modelului final}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.80\linewidth,trim=23bp 0bp 30bp 15bp,clip]{Matrice_Confuzie_500Arbori_15Adancime_Antrenament.png}
+\includegraphics[width=.80\linewidth,trim=23bp 0bp 30bp 15bp,clip]{Matrice_Confuzie_500Arbori_15Adancime_Test.png}
+\label{fig:confuzii-final}
+\end{figure}
+
+\section{Compararea rezultatelor}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.90\linewidth]{Comparatie_reprezentari_test.png}
+\label{fig:comparatie-reprezentari}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.72\linewidth]{Acuratete_dupa_adancime_500_arbori.png}
+\label{fig:adancime-padure}
+\end{figure}
+
+\section{Concluzii}
+Din nefericire, nu am reusit sa gasesc articole legate de clasificare acestui set de
+date folosind Arbori de Decizie sau paduri aleatorii, in schimb, conform creatorilor setului
+de date, a fost atinsa o acuratete de pana la 90\% folosind retele neuronale convolutionale.
+Lucru de asteptat.

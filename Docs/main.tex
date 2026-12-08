@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english,main=romanian]{babel}
+\usepackage{amsmath}
+\usepackage{booktabs,float,microtype,tabularx}
+\usepackage{graphicx}
+\usepackage[paperwidth=15cm, paperheight=23cm, margin=1.6cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}{../}}
+\setlength{\emergencystretch}{2em}
+
+\title{Proiect IC1\\Clasificarea CIFAR-10 cu arbori de decizie}
+\author{Puscas Raul}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Proiectul compară un arbore de decizie cu o pădure aleatoare pentru clasificarea
+imaginilor CIFAR-10. Experimentele urmăresc contribuția descriptorilor HOG,
+a pixelilor RGB, a momentelor de culoare și a filtrelor de imagine. Cel mai bun
+scor de test consemnat, 53,4\%, a fost obținut cu 500 de arbori și cu atribute
+HOG combinate cu momente de culoare calculate pe regiuni ale imaginii.
+\end{abstract}
+
+\input{sections/Sectiunea1}
+\clearpage
+\input{sections/Atribute}
+\input{sections/Sectiunea2}
+\input{sections/Rezultate}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

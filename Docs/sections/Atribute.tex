@@ -1,0 +1,106 @@
+\subsection{Alegerea atributelor}
+Din considerente practice, atat din punct de vedere computational cat si al timpului
+de executiei, dar si a variantei produse, experimentele finale nu au fost rulate pe intreg
+setul de date nealterat. Pentru fiecare \((x_i)\), atat din setul de antrenament
+cat si cel de test, a fost extras un alt vector k care reprezinta vectorul de atribute.
+
+Dupa cum se poata observa in \ref{fig:rgb}culorile reprezinta
+un discriminator important al claselor, in special pentru clasele: avion, camion
+si nava, unde este prezent un fundal relativ constant: cerul, marea sau peisajul
+drumului.
+\begin{figure}[H]
+\centering
+\includegraphics[width=.90\linewidth,trim=8bp 5bp 8bp 5bp,clip]{MRV_Train.png}\par\smallskip
+\includegraphics[width=.90\linewidth,trim=8bp 5bp 8bp 5bp,clip]{MGV_Train.png}\par\smallskip
+\includegraphics[width=.90\linewidth,trim=8bp 5bp 8bp 5bp,clip]{MBV_Train.png}
+\caption{Intensitatea medie pe imagine în setul de antrenare, de sus în
+jos pentru canalele roșu, verde și albastru. Fiecare curbă ordonează
+separat imaginile dintr-o clasă după intensitatea medie.}
+\label{fig:rgb}
+\end{figure}
+
+De asemenea, se mai poate observa de pe figura mentionata anterior ca, nu doar unul
+dintre canale produce separatia, ceea ce inseamna ca pastrarea canalului de culoare
+verde nu ar suficient, chiar daca acesta prezinta cea mai mare variatie. Un alt
+considerent important pentru a nu pastra toate valorile unui canal este marimea
+vectorului de atribute, unde ar domina restul atributelor si ar introduce zgomot.
+
+Pornind de la metoda de descriere a culorii prin momente statistice,
+prezentata in lucrarea~\cite{featureextraction}, am calculat aceste
+momente atat la nivelul intregii imagini, cat si separat pe regiuni.
+
+\subsubsection{Primul moment al culorii}
+Primul moment al culorii reprezinta media per canal. Astfel, primul momentu al
+culorii produce urmatorul vector de atribute \((mu(r), mu(g), mu(b))\), unde
+\(mu(c) este functia\):
+\[
+  \mu(c)=\frac{1}{n}\sum_{i=1}^{n} x_{i_{c}},\qquad
+\]
+
+\subsubsection{Al doilea moment al culorii}
+Al doilea moment reprezinta deviatia standard, per canal, data de formula
+\[
+  \sigma(c)=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(x_{i_{c}}-\mu(c))^2},\qquad
+\]
+\subsubsection{Al treilea moment al culorii}
+Al treilea moment descrie asimetria distributiei valorilor din
+fiecare canal. Pentru un canal \(c\), se calculeaza radacina cubica
+a mediei abaterilor la cub si se imparte la deviatia standard:
+\[
+  \gamma(c) =
+  \frac{\sqrt[3]{\frac{1}{n}\sum_{i=1}^{n}
+    \bigl(x_{i_{c}} - \mu(c)\bigr)^3}}
+       {\sigma(c)}.
+\]
+Aici \(x_{i,c}\) este valoarea pixelului \(i\) in canalul \(c\),
+iar \(\mu(c)\) si \(\sigma(c)\) sunt media si deviatia standard
+ale acelui canal. Daca toate valorile canalului sunt egale,
+se ia \(\gamma(c)=0\).
+
+Pentru o imagine RGB, al treilea moment produce vectorul de
+atribute \((\gamma(r), \gamma(g), \gamma(b))\).
+
+\subsection{Histograme ale gradientilor orientati (HOG)}
+Histogramele gradientilor orientati reprezinta atribute care descriu forma unui
+obiect.
+In implementarea proiectului, imaginea RGB este convertita
+in tonuri de gri, iar intensitatile pixelilor sunt scalate in
+intervalul \([0,1]\).
+
+Imaginea este impartita in celule de \(8 \times 8\) pixeli. In
+fiecare celula, operatorul Sobel aplica doua nuclee de convolutie
+pentru a calcula variatia intensitatii pe orizontala, \(G_x\), si
+pe verticala, \(G_y\). Din aceste doua componente se calculeaza
+magnitudinea gradientului,
+\[
+  M = \sqrt{G_x^2 + G_y^2},
+\]
+si orientarea sa. Magnitudinea este mai mare acolo unde intensitatea
+se schimba mai brusc, de exemplu la trecerea dintre un obiect si
+fundal.
+
+Pentru fiecare celula se construieste o histograma cu noua intervale
+de orientare intre \(0^\circ\) si \(180^\circ\). Doua orientari care
+difera cu \(180^\circ\) sunt tratate la fel. Fiecare pixel contribuie
+la cele doua intervale vecine, cu ponderi date de orientarea si
+magnitudinea gradientului sau.
+
+Histogramele sunt apoi grupate in blocuri suprapuse de \(2 \times 2\)
+celule. Fiecare bloc este normalizat, valorile sunt limitate la
+\(0{,}2\), apoi blocul este normalizat din nou. Aceasta etapa reduce
+influenta diferentelor locale de contrast.
+
+Pentru o imagine de \(32 \times 32\) pixeli rezulta \(4 \times 4\)
+celule si \(3 \times 3\) blocuri, deoarece fereastra se deplaseaza
+cu o celula la fiecare pas. Fiecare bloc contine patru histograme
+cu cate noua valori, astfel incat descriptorul final are
+\(3 \cdot 3 \cdot 4 \cdot 9 = 324\) componente.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.94\linewidth]{Exemplu_HOG_si_regiuni_HSV.png}
+\caption{O imagine din clasa navă, orientările HOG si cele patru regiuni
+folosite pentru calculul momentelor HSV.}
+\label{fig:exemplu-hog-hsv}
+\end{figure}
